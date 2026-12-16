@@ -1,91 +1,105 @@
-# 🦉 OPuppetX
+<h1 align="center">🦉 OPuppetX</h1>
+
+<p align="center"><b>Puppet Configuration-Hardening Auditor</b><br/>
+puppet.conf · autosign · auth.conf · puppetserver TLS · PuppetDB · Hiera/eyaml · manifests · r10k · SSL</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0c10?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Category-OCore-blue?style=flat-square"/>
-  <img src="https://img.shields.io/badge/License-Source_by_2027-red?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Part%20of-OwlSec%20Toolkit-7b5ea7?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Version-1.0.0-cyan?style=flat-square"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-Audit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Python-3.8%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
-> **OPuppetX** — Puppet Configuration-Hardening Auditor
+<p align="center">
+  <a href="https://github.com/owlsecx/OPuppetX/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://owlsec.org"><b>owlsec.org</b></a>
+</p>
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY** — Use only on systems you own or have explicit written permission to test. Unauthorised use is illegal.
-
----
+> ⚠️ **AUTHORISED USE ONLY.** Offline by design — OPuppetX only reads files, never
+> modifies them and makes no network connections. Audit only systems you own or
+> are authorised to assess.
 
 ## 📌 Overview
 
-OPuppetX is an offline, read-only configuration-hardening auditor for Puppet. It parses puppet.conf, autosign and auth.conf, Hiera/eyaml, manifests and Puppetfiles, and flags weaknesses in certificate authority, autosigning, TLS and secret handling. Secrets are masked and findings map to CWE and MITRE references.
+> 🔓 Fully open source (GNU GPL-3.0) · standard library only — no dependencies.
 
----
+OPuppetX is an **offline, read-only** security auditor for a Puppet deployment.
+It parses **puppet.conf**, **autosign** globs and policy executables, **auth.conf**,
+puppetserver / **CA** / webserver TLS config, **PuppetDB** (jetty / database /
+config INI), **Hiera** and **eyaml** secrets and key permissions, **manifests**
+(`.pp`) for dangerous `exec` / `file` / inline-password / remote-source patterns,
+**r10k** and **Puppetfile** module pinning, and the **SSL directory**. It ships
+its own stdlib **INI / HOCON / YAML / Puppet-DSL / Puppetfile** parsers,
+**correlates** CA SAN / authz extensions with broad autosigning, masks secrets,
+scores and grades each target **A+…F** with a **CWE** and **MITRE ATT&CK**
+mapping on every rule, and exports **TXT / MD / JSON / CSV / SARIF**.
+
+## 💭 Why I built this
+
+A Puppet master is a root-equivalent control plane for every node it manages, yet
+its security posture hides across half a dozen file formats — INI, HOCON, YAML,
+the Puppet DSL and a Ruby Puppetfile. Broad `autosign` plus a permissive CA, a
+world-readable eyaml key, or an inline password in a manifest can hand an attacker
+the fleet. I wanted one dependency-free tool that understands every one of those
+formats, reasons about them the way Puppet does (including cross-file correlation),
+and produces CI-friendly SARIF with real CWE/ATT&CK context.
 
 ## ✨ Features
 
-- Stdlib parsers for INI, HOCON, YAML, Puppet DSL and Puppetfile
-- puppet.conf CA/CRL/autosign and agent/report settings analysis
-- autosign.conf glob and policy-executable review correlated with CA SANs
-- auth.conf, puppetserver/webserver TLS and PuppetDB checks
-- Hiera/eyaml secret and key-permission checks plus manifest (.pp) exec/file/password review
-- r10k/Puppetfile pin checks with TXT/MD/JSON/CSV/SARIF export and CI gates
+- Audits **puppet.conf**, **autosign**, **auth.conf**, **puppetserver/CA/webserver**, **PuppetDB**, **Hiera/eyaml**, **manifests**, **r10k/Puppetfile**, **SSL dir**
+- Own stdlib **INI / HOCON / YAML / Puppet-DSL / Puppetfile** parsers
+- **Cross-file correlation** (CA SAN / authz extensions × broad autosign)
+- Secret, token and private-key detection — always **masked**
+- **CWE + MITRE ATT&CK** on every rule; **A+…F** scoring and grading
+- Offline **discovery** of a host or a mounted image/backup (`--root`)
+- Export **TXT / MD / JSON / CSV / SARIF**; `--fail-on` for CI gating
+- **Hardened templates**, a `--demo` self-test and secret masking
+- Interactive menu TUI and a non-interactive CLI
 
----
+## 📥 Install
 
-## ⚙️ Requirements
-
-- **Linux**
-- **No Python installation needed** — runs as a standalone executable
-
----
+```bash
+git clone https://github.com/owlsecx/OPuppetX.git
+cd OPuppetX
+pip install .        # stdlib only, no dependencies
+# or: python3 -m opuppetx
+```
 
 ## 🚀 Usage
 
 ```bash
-./OPuppetX -p /etc/puppetlabs/puppet/puppet.conf
-./OPuppetX --scan --root /mnt/collected --sarif -o report.sarif
-./OPuppetX -p ./puppet --fail-on high
-./OPuppetX --help
+OPuppetX                                                   # interactive menu
+OPuppetX --puppetconf /etc/puppetlabs/puppet/puppet.conf   # server/agent settings
+OPuppetX --server-conf /etc/puppetlabs/puppetserver/conf.d # auth.conf, ca.conf, webserver.conf
+OPuppetX /etc/puppetlabs                                   # auto-detect a whole tree
+OPuppetX --root /mnt/image --sarif -o opuppetx.sarif --fail-on high
+OPuppetX --scan                                            # discover configs on this host
+OPuppetX --list-rules --format md
+OPuppetX --explain OPX-001
+OPuppetX --template puppetconf > puppet.conf
+OPuppetX --demo                                            # self-test
 ```
 
----
+## 🗂️ Project layout
+
+A Python package (`opuppetx/`): `identity_constants`, `colour_design_system`,
+`ui_primitives`, `config`, `finding_model`, `rule_catalogue`, `knowledge_base`,
+`path_helpers`, `value_helpers`, the parsers (`ini_parser`, `hocon_parser`,
+`yaml_parser`, `puppet_dsl`, `puppetfile_parser`), `audit_target`, the per-area
+audits (`audit_puppetconf`, `audit_autosign`, `audit_authconf`, `audit_puppetdb`,
+`audit_hiera`, `audit_manifest`, `audit_supplychain`, `audit_ssldir`),
+`discovery`, `orchestration`, `rendering`, `exports`, `save_clipboard`,
+`hardened_templates`, `demo_selftest`, `interactive_modules`, `menu`,
+`cli_non_interactive` and `entry_point`.
 
 ## 📦 Part of OwlSec Toolkit
 
-This tool is part of the **OwlSec** suite — a collection of 275+ security and privacy tools.
-
-🔗 [owlsec.org](https://owlsec.org)
-
----
+275+ original security and privacy tools — [owlsec.org](https://owlsec.org).
 
 ## ©️ License
 
-© 2026 Owlsec LLC. All rights reserved — source will be published by 1 January 2027.
-
-*Tools are distributed as pre-built executables until their source is published, by 1 January 2027 at the latest.*
-
----
-
-## 🔍 Verification & Transparency
-
-This tool is a pre-built executable until its source is published. These files let you see exactly what is inside it,
-without the source:
-
-- [`SBOM.cdx.json`](SBOM.cdx.json) — CycloneDX inventory: SHA-256 of this
-  binary, bundled CPython version, and every bundled library with its exact
-  version and license. Feed it to Grype, Trivy or Dependency-Track to audit
-  our dependencies for CVEs yourself.
-- [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) — the full license text
-  of every third-party component, extracted from this binary.
-
-**No telemetry, no analytics, no licence check-in.** This tool does not phone
-home. Verify that claim yourself:
-
-```bash
-sudo strace -f -e trace=network ./OPuppetX --help   # watch every network call
-firejail --net=none ./OPuppetX --help               # deny the network entirely
-```
-
-Release signing, GPL compliance and vulnerability reporting:
-[**TRUST.md**](https://github.com/owlsecx/owl-os/blob/main/TRUST.md)
+© 2026 Khaled.s.Haddad / Owlsec LLC — [GNU GPL-3.0](LICENSE).

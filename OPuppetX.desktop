@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OPuppetX
+GenericName=Puppet Config Hardening Auditor
+Comment=Offline Puppet config auditor — puppet.conf, autosign, auth.conf, puppetserver/CA TLS, PuppetDB, Hiera/eyaml, manifests, r10k; CWE + ATT&CK, SARIF
+Exec=x-terminal-emulator -e bash -c "OPuppetX; echo; read -n1 -r -p 'Press any key to close...'"
+Icon=/usr/share/icons/Owl.png
+Terminal=false
+Categories=Security;System;
+Keywords=OPuppetX;owlsec;puppet;puppetserver;hiera;eyaml;puppetdb;autosign;audit;sarif;
+StartupNotify=true
