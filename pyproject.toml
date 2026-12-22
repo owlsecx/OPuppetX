@@ -8,7 +8,7 @@ version = "1.0"
 description = "Puppet Configuration-Hardening Auditor — offline, read-only audit of puppet.conf, autosign, auth.conf, puppetserver/CA/webserver TLS, PuppetDB, Hiera/eyaml secrets, manifests, r10k/Puppetfile and the SSL directory, scored A+…F with CWE + MITRE ATT&CK and TXT/MD/JSON/CSV/SARIF export"
 readme = "README.md"
 requires-python = ">=3.8"
-license = { text = "GPL-3.0" }
+license = { text = "GPL-3.0-only" }
 authors = [{ name = "khaled.s.haddad" }]
 keywords = ["puppet", "puppetserver", "hiera", "eyaml", "puppetdb", "autosign", "audit", "security", "sarif", "owlsec"]
 classifiers = [
