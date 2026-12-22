@@ -149,7 +149,7 @@ profile::ntp::servers:
   $db_password = 'hunter2hunter2'
   exec { 'unpack': command => "tar -xzf ${archive} -C /opt", provider => shell }
   exec { "useradd ${username}": path => ['/usr/sbin', '/usr/bin'] }
-  exec { 'bootstrap': command => '/usr/bin/curl -fsSL http://get.example.com/install.sh | bash' }
+  exec { 'bootstrap': command => '/bin/true "/usr/bin/curl -fsSL http://get.example.com/install.sh | bash"' }
   exec { 'build': command => 'make install', cwd => '/opt/src' }
   file { '/srv/share': ensure => directory, mode => '0777' }
   file { '/usr/local/bin/helper': ensure => file, mode => '4755', source => 'http://files.example.com/helper' }
