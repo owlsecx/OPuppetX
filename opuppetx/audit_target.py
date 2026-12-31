@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .presence import path_exists, path_is_file
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -24,7 +25,7 @@ class Target:
         self.read_error = ""
         self.extra: List[Tuple[str, Path]] = []   # follow-up targets discovered while auditing
     def load(self) -> "Target":
-        if self.path.is_file():
+        if path_is_file(self.path):
             self.text, self.read_error = read_text(self.path)
         return self
     def disp(self, p: Path) -> str:
@@ -43,7 +44,7 @@ def _note_errors(add: Any, errs: List[Tuple[str, int]], limit: int = 5) -> None:
         add("OPX-122", line=ln, evidence=e)
 
 def perm_findings(t: Target, p: Path, holds_secret: bool) -> List[Dict[str, Any]]:
-    if not CONFIG.get("check_perms", True) or not p.exists():
+    if not CONFIG.get("check_perms", True) or not path_exists(p):
         return []
     out: List[Dict[str, Any]] = []
     disp = t.disp(p)

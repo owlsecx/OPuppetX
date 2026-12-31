@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .presence import path_is_dir, path_is_file
 from pathlib import Path
 from typing import Any, Dict, List, Set, Tuple
 import re
@@ -19,7 +20,7 @@ from .yaml_parser import YamlDoc, ywalk_keys
 
 def _key_perm_findings(t: Target, kp: Path, src: str, ln: int) -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
-    if not CONFIG.get("check_perms", True) or not kp.is_file():
+    if not CONFIG.get("check_perms", True) or not path_is_file(kp):
         return out
     if is_world_readable(kp) or (is_group_readable(kp) and group_name(kp) not in ("puppet", "pe-puppet", "root")):
         out.append(finding("OPX-071", file=src, line=ln, evidence=t.disp(kp) + " mode " + mode_str(kp) + " group " + group_name(kp)))
@@ -75,7 +76,7 @@ def audit_hiera(t: Target) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
             datadirs.append((v, 0))
     for dv, ln in datadirs:
         dp = base / dv if not Path(dv).is_absolute() else (t.ctx.real(dv) if t.ctx.root else Path(dv))
-        if dp.is_dir() and CONFIG.get("check_perms", True) and is_world_writable(dp):
+        if path_is_dir(dp) and CONFIG.get("check_perms", True) and is_world_writable(dp):
             add("OPX-077", line=ln, evidence=t.disp(dp) + " mode " + mode_str(dp))
         summ["datadir"] = dv
     summ["levels"] = len(levels)

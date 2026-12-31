@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .presence import path_exists, path_is_dir, path_is_file
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 import os
@@ -24,7 +25,7 @@ def _head(p: Path, n: int = 8192) -> str:
 def _has_hiera_ancestor(p: Path, depth: int = 5) -> bool:
     cur = p.parent
     for _ in range(depth):
-        if (cur / "hiera.yaml").is_file():
+        if path_is_file(cur / "hiera.yaml"):
             return True
         if cur.parent == cur:
             break
@@ -41,11 +42,11 @@ _GUARDED_KINDS: Dict[str, Tuple[str, str]] = {"auth.conf": ("authconf", r"match-
 def classify_path(p: Path) -> Optional[str]:
     low = p.name.lower()
     parts = [x.lower() for x in p.parts]
-    if p.is_dir():
-        if low == "ssl" and ((p / "private_keys").is_dir() or (p / "certs").is_dir()):
+    if path_is_dir(p):
+        if low == "ssl" and (path_is_dir(p / "private_keys") or path_is_dir(p / "certs")):
             return "ssldir"
-        return "ssldir" if low == "ca" and (p / "ca_key.pem").exists() and p.parent.name != "ssl" else None
-    if not p.is_file():
+        return "ssldir" if low == "ca" and path_exists(p / "ca_key.pem") and p.parent.name != "ssl" else None
+    if not path_is_file(p):
         return None
     if low in _NAME_KINDS and (low != "puppetfile" or p.name == "Puppetfile"):
         return _NAME_KINDS[low]
@@ -69,9 +70,9 @@ def discover(base: Path, limit: Optional[int] = None) -> List[Tuple[str, Path]]:
     seen: Set[str] = set()
     bases = [base]
     if str(base) == "/":
-        bases = [Path(b) for b in _SCAN_BASES if Path(b).exists()]
+        bases = [Path(b) for b in _SCAN_BASES if path_exists(Path(b))]
     def add(kind: str, p: Path) -> None:
-        k = str(p.resolve()) if p.exists() else str(p)
+        k = str(p.resolve()) if path_exists(p) else str(p)
         if k not in seen:
             seen.add(k)
             found.append((kind, p))
@@ -80,7 +81,7 @@ def discover(base: Path, limit: Optional[int] = None) -> List[Tuple[str, Path]]:
         k = classify_path(b)
         if k:
             add(k, b)
-        if b.is_file():
+        if path_is_file(b):
             continue
         b_depth = len(b.parts)
         for dp, dns, fns in os.walk(b, followlinks=False):
@@ -112,7 +113,7 @@ def expand_dir(p: Path, kind: str) -> List[Tuple[str, Path]]:
     out: List[Tuple[str, Path]] = []
     for pat in pats:
         for f in sorted(p.rglob(pat)):
-            if not any(x in _SKIP_DIRS for x in f.parts) and f.is_file():
+            if not any(x in _SKIP_DIRS for x in f.parts) and path_is_file(f):
                 if kind == "serverconf" and classify_path(f) not in ("serverconf", "authconf"):
                     continue
                 out.append((classify_path(f) if kind == "serverconf" else kind, f))  # type: ignore[arg-type]

@@ -26,7 +26,7 @@ from .value_helpers import mask_secret
 
 
 # ══════ DEMO / SELF-TEST ════════════════════════════════════════════
-_DEMO_SECRETS: List[str] = ["Pr0xyS3cret!demo", "PdbP4ss!demo2026", "SuperS3cret!2026", "A\x4bIAIOSFODNN7DEMO123", "MIIEDEMOKEYDATA",
+_DEMO_SECRETS: List[str] = ["Pr0xyS3cret!demo", "PdbP4ss!demo2026", "SuperS3cret!2026", "AKIAIOSFODNN7DEMO123", "MIIEDEMOKEYDATA",
     "Plaintext1!Demo", "hunter2hunter2", "Gh0stT0kenDemo99",]
 
 _DEMO_FILES: Dict[str, Tuple[str, int]] = {
@@ -133,14 +133,14 @@ hierarchy:
   - name: "Common"
     path: "common.yaml"
 """, 0o644),
-    "code/keys/private_key.pkcs7.pem": ("-----BEGIN RSA PRIVATE KEY\x2d----\nMIIEDEMOKEYDATA\n-----END RSA PRIVATE KEY\x2d----\n", 0o644),
+    "code/keys/private_key.pkcs7.pem": ("-----BEGIN RSA PRIVATE KEY-----\nMIIEDEMOKEYDATA\n-----END RSA PRIVATE KEY-----\n", 0o644),
     "code/data/common.yaml": ("""---
 profile::db::password: "SuperS3cret!2026"
-profile::aws::access_key_id: A\x4bIAIOSFODNN7DEMO123
+profile::aws::access_key_id: AKIAIOSFODNN7DEMO123
 profile::tls::private_key: |
-  -----BEGIN RSA PRIVATE KEY\x2d----
+  -----BEGIN RSA PRIVATE KEY-----
   MIIEDEMOKEYDATA
-  -----END RSA PRIVATE KEY\x2d----
+  -----END RSA PRIVATE KEY-----
 profile::api::token: ENC[PKCS7,MIIBeQYJKoZIhvcNAQcDoIIBajCCAWYCAQAx]
 profile::ntp::servers:
   - 0.pool.ntp.org
@@ -187,7 +187,7 @@ postrun: ["/usr/local/bin/notify-deploy.sh"]
 """, 0o644),
     "r10k/id_rsa": ("DEMO DEPLOY KEY PLACEHOLDER\n", 0o644),
     "puppet/ssl/certs/ca.pem": ("-----BEGIN CERTIFICATE-----\nDEMO\n-----END CERTIFICATE-----\n", 0o644),
-    "puppet/ssl/certs/leaked_key.pem": ("-----BEGIN PRIVATE KEY\x2d----\nMIIEDEMOKEYDATA\n-----END PRIVATE KEY\x2d----\n", 0o644),
+    "puppet/ssl/certs/leaked_key.pem": ("-----BEGIN PRIVATE KEY-----\nMIIEDEMOKEYDATA\n-----END PRIVATE KEY-----\n", 0o644),
     "puppet/ssl/private_keys/puppet.example.com.pem": ("DEMO PRIVATE KEY PLACEHOLDER\n", 0o644),
     "puppet/ssl/ca/ca_key.pem": ("DEMO CA KEY PLACEHOLDER\n", 0o644),}
 

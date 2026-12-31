@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .presence import path_exists, path_is_dir
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 import os
@@ -23,7 +24,7 @@ def audit_ssldir(t: Target) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     if perms and is_world_writable(root):
         add("OPX-112", evidence=d + " mode " + mode_str(root))
     pk = root / "private_keys"
-    if pk.is_dir() and perms and is_other_accessible(pk):
+    if path_is_dir(pk) and perms and is_other_accessible(pk):
         ff.append(finding("OPX-114", file=t.disp(pk), evidence="mode " + mode_str(pk)))
     for dp, dns, fns in os.walk(root):
         dns[:] = [x for x in dns if x not in _SKIP_DIRS]
@@ -54,7 +55,7 @@ def audit_ssldir(t: Target) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
                 if txt and _PRIVKEY_RE.search(txt):
                     n_keys += 1
                     ff.append(finding("OPX-116", file=t.disp(fp), evidence="mode " + mode_str(fp)))
-    if (root / "certs").is_dir() and not (root / "crl.pem").exists() and not (root / "ca_crl.pem").exists():
+    if path_is_dir(root / "certs") and not path_exists(root / "crl.pem") and not path_exists(root / "ca_crl.pem"):
         add("OPX-115", evidence="no crl.pem")
     add("OPX-125", evidence="SSL dir, " + str(n_files) + " files, " + str(n_keys) + " private key(s)")
     return ff, {"role": "Puppet SSL directory", "files": n_files, "private_keys": n_keys, "mode": mode_str(root)}

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "opuppetx"
-version = "1.0"
+version = "2.0.0"
 description = "Puppet Configuration-Hardening Auditor — offline, read-only audit of puppet.conf, autosign, auth.conf, puppetserver/CA/webserver TLS, PuppetDB, Hiera/eyaml secrets, manifests, r10k/Puppetfile and the SSL directory, scored A+…F with CWE + MITRE ATT&CK and TXT/MD/JSON/CSV/SARIF export"
 readme = "README.md"
 requires-python = ">=3.8"

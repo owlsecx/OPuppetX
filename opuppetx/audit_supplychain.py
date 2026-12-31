@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .presence import path_is_file
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 import re
@@ -47,7 +48,7 @@ def audit_r10k(t: Target) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
             add("OPX-105", line=ln, evidence="forge.baseurl: " + v)
         if k == "private_key":
             kp = Path(v) if not t.ctx.root else t.ctx.real(v)
-            if kp.is_file() and CONFIG.get("check_perms", True) and (is_world_readable(kp) or is_group_readable(kp)):
+            if path_is_file(kp) and CONFIG.get("check_perms", True) and (is_world_readable(kp) or is_group_readable(kp)):
                 add("OPX-106", line=ln, evidence=t.disp(kp) + " mode " + mode_str(kp))
         if k in ("password", "token") and _plain_secret_value(v):
             add("OPX-101", line=ln, evidence=k + ": " + mask_secret(v))

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .presence import path_exists, path_is_file
 from pathlib import Path
 from typing import Any, Dict, List, Set, Tuple
 import time
@@ -89,7 +90,7 @@ def audit_one(t: Target) -> Dict[str, Any]:
     ff: List[Dict[str, Any]] = []
     summary: Dict[str, Any] = {}
     role = KINDS.get(t.kind, t.kind)
-    if t.path.is_file() and t.text is None and t.kind != "autosign_exec":
+    if path_is_file(t.path) and t.text is None and t.kind != "autosign_exec":
         ff.append(finding("OPX-123", file=t.display, evidence=t.read_error))
     else:
         res = _safe_run(ff, lambda: _AUDITORS[t.kind](t), t.display)
@@ -129,7 +130,7 @@ def audit_targets(items: List[Tuple[str, Path]], ctx: Ctx) -> Dict[str, Any]:
     while i < len(queue):
         kind, p = queue[i]
         i += 1
-        key = (kind, str(p.resolve()) if p.exists() else str(p))
+        key = (kind, str(p.resolve()) if path_exists(p) else str(p))
         if key in seen or kind not in _AUDITORS:
             continue
         seen.add(key)
@@ -137,7 +138,7 @@ def audit_targets(items: List[Tuple[str, Path]], ctx: Ctx) -> Dict[str, Any]:
         reports.append(audit_one(t))
         for ek, ep in t.extra:
             ekey = (ek, str(ep.resolve()))
-            if ekey not in seen and not any(ekey == (k2, str(p2.resolve())) for k2, p2 in queue[i:] if p2.exists()):
+            if ekey not in seen and not any(ekey == (k2, str(p2.resolve())) for k2, p2 in queue[i:] if path_exists(p2)):
                 queue.insert(i, (ek, ep))
     _correlate(reports, facts)
     allf = [f for r in reports for f in r["findings"]]

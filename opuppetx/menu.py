@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .interactive_modules import module_compare
 import sys
 import time
 
@@ -20,12 +21,12 @@ _MENU_ITEMS = [("1",  C.GREEN,   "Audit File",           "any Puppet file — ty
     ("C",  C.CYAN,    "Category View",        "re-show last findings by category"),
     ("T",  C.MAGENTA, "Hardened Templates",   "secure Puppet baselines"), ("R",  C.MAGENTA, "Rule Catalogue",       "IDs, severity, CWE, ATT&CK"),
     ("E",  C.MAGENTA, "Explain Rule",         "details & remediation for one rule"),
-    ("D",  C.BLUE,    "Self-Test Demo",       "weak vs hardened sets"), ("S",  C.YELLOW,  "Settings",             "thresholds, filters, masking ..."),
+    ("D",  C.BLUE,    "Self-Test Demo",       "weak vs hardened sets"),  ("M",  C.CYAN,    "Compare Reports",      "what is new, what was resolved"), ("S",  C.YELLOW,  "Settings",             "thresholds, filters, masking ..."),
     ("A",  C.YELLOW,  "About",                "version & scoring model"), ("X",  C.RED,     "Exit",                 ""),]
 
 _DISPATCH = {"1": module_audit_file, "2": module_audit_tree, "3": module_audit_root, "4": module_scan_local,
     "C": module_category_view, "T": module_hardening_template, "R": module_rules, "E": module_explain,
-    "D": module_demo, "S": module_settings, "A": module_about,}
+    "D": module_demo, "M": module_compare, "S": module_settings, "A": module_about,}
 
 def main_menu() -> None:
     while True:

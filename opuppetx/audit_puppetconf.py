@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .presence import path_exists, path_is_dir, path_is_file
 from typing import Any, Dict, List, Optional, Tuple
 
 from .audit_target import Target, _begin, _note_errors, perm_findings, resolve_setting_path
@@ -44,7 +45,7 @@ def audit_puppetconf(t: Target) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
         add("OPX-034", line=al, evidence="autosign = false")
     else:
         ap = resolve_setting_path(t, av, confdir) if av else confdir / "autosign.conf"
-        if ap.is_file():
+        if path_is_file(ap):
             t.extra.append(("autosign_exec" if is_executable(ap) else "autosign", ap))
     # ── CRL / CA / simple settings ─────────────────────────────
     cv, cl, _s = ini.any("certificate_revocation")
@@ -89,12 +90,12 @@ def audit_puppetconf(t: Target) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     ev, evl, _s = ini.get("external_nodes", _SRV)
     if nt and nt.lower() == "exec" and ev:
         ep = resolve_setting_path(t, ev.split()[0], confdir)
-        if ep.exists() and (is_world_writable(ep) or is_group_writable(ep) or is_world_writable(ep.parent)):
+        if path_exists(ep) and (is_world_writable(ep) or is_group_writable(ep) or is_world_writable(ep.parent)):
             add("OPX-015", line=evl, evidence=t.disp(ep) + " mode " + mode_str(ep))
         summ["enc"] = ev
     sd = ini.any("ssldir")[0]
     sp = resolve_setting_path(t, sd, confdir) if sd else confdir / "ssl"
-    if sp.is_dir():
+    if path_is_dir(sp):
         t.extra.append(("ssldir", sp))
     summ["ssldir"] = t.disp(sp)
     ff.extend(perm_findings(t, t.path, bool(ini.any("http_proxy_password")[0])))

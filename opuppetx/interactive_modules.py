@@ -1,5 +1,10 @@
 from __future__ import annotations
 
+from .recognise import why_unknown
+from .presence import denied_notes
+from .compare import DIFF_FORMATS, compare_reports, load_report, render_diff
+from .accepted import apply_accepted, load_accepted
+from .presence import path_is_dir, path_is_file
 from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -32,7 +37,7 @@ def _ask_path(prompt: str, must_dir: bool = False, allow_dir: bool = False) -> O
         err("No path entered.")
         return None
     p = Path(raw).expanduser()
-    if p.is_dir() if must_dir else (p.is_file() or (allow_dir and p.is_dir())):
+    if path_is_dir(p) if must_dir else (path_is_file(p) or (allow_dir and path_is_dir(p))):
         return p
     err(("Not a directory: " if must_dir else "Not found: ") + str(p))
     return None
@@ -48,6 +53,7 @@ def _run_and_show(items: List[Tuple[str, Path]], ctx: Ctx, label: str = "") -> N
     _show_result(res, label)
 
 def _show_result(res: Dict[str, Any], label: str) -> None:
+    res = _without_accepted(res)
     res = filter_min(res, CONFIG.get("min_severity", "info"))
     _LAST["result"] = res
     render_result(res, verbose=True)
@@ -61,7 +67,7 @@ def _show_result(res: Dict[str, Any], label: str) -> None:
 def _items_for(kind: str, p: Path) -> List[Tuple[str, Path]]:
     if kind == "autosign":
         return [("autosign_exec" if is_executable(p) else "autosign", p)]
-    if p.is_dir():
+    if path_is_dir(p):
         return expand_dir(p, kind) if kind in ("manifest", "hieradata", "puppetdb", "serverconf") else discover(p)
     return [(kind, p)]
 
@@ -74,6 +80,10 @@ def module_audit_file() -> None:
     hint("hiera.yaml, hieradata *.yaml, *.pp, r10k.yaml, Puppetfile — or an ssl / conf.d directory.")
     p = _ask_path("Path to file or directory", allow_dir=True)
     if not p:
+        return
+    why = why_unknown(p) if p.is_file() else ""
+    if why:
+        err("Not graded: " + why)
         return
     kind = classify_path(p) or ("autosign_exec" if is_executable(p) else ("manifest" if p.suffix == ".pp" else None))
     if not kind:
@@ -160,6 +170,33 @@ def module_hardening_template() -> None:
     print(color(text, C.GREEN))
     offer_save(text, fname)
     offer_clipboard(text)
+
+def _without_accepted(res: Dict[str, Any]) -> Dict[str, Any]:
+    """Leave out what the list of the settings accepts, and say what could not be read."""
+    if CONFIG.get("accept_file"):
+        try:
+            res = apply_accepted(res, load_accepted(CONFIG["accept_file"]))
+        except (OSError, ValueError) as e:
+            err("Accepted list not used: " + str(e))
+    return dict(res, notes=(res.get("notes") or []) + denied_notes())
+
+
+def module_compare() -> None:
+    print_header("Compare two reports")
+    info("Two JSON reports of OPuppetX; a line that only moved is no difference.")
+    old = ask("Older report")
+    new = ask("Newer report") if old else ""
+    if not new:
+        err("No path entered.")
+        return
+    try:
+        diff = compare_reports(load_report(old), load_report(new))
+    except (OSError, ValueError) as e:
+        err(str(e))
+        return
+    render_diff(diff)
+    offer_save(DIFF_FORMATS["html"](diff), "opuppetx-comparison.html")
+
 
 def module_settings() -> None:
     while True:

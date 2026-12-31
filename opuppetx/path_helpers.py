@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .presence import path_is_file
 from pathlib import Path
 from typing import Optional, Tuple
 import grp
@@ -47,7 +48,7 @@ def is_group_readable(p: Path) -> bool: return _has_bits(p, stat.S_IRGRP)
 def is_world_writable(p: Path) -> bool: return _has_bits(p, stat.S_IWOTH)
 def is_group_writable(p: Path) -> bool: return _has_bits(p, stat.S_IWGRP)
 def is_other_accessible(p: Path) -> bool: return _has_bits(p, 0o007)
-def is_executable(p: Path) -> bool: return _has_bits(p, 0o111) and p.is_file()
+def is_executable(p: Path) -> bool: return _has_bits(p, 0o111) and path_is_file(p)
 
 def mode_str(p: Path) -> str:
     m = file_mode(p)
